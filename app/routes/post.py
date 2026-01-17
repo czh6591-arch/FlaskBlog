@@ -164,6 +164,7 @@ def post(urlID=None, slug=None):
             content=post[3],
             author=post[5],
             views=post[6],
+            likes=post[12],
             timeStamp=post[7],
             lastEditTimeStamp=post[8],
             urlID=post[10],

@@ -54,7 +54,7 @@ class Settings:
     APP_VERSION = "3.0.0dev"
     APP_ROOT_PATH = "."
     APP_HOST = "localhost"
-    APP_PORT = 1283
+    APP_PORT = 8082
     DEBUG_MODE = True
 
     # Feature Toggles

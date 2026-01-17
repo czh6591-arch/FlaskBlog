@@ -91,6 +91,7 @@ from routes.setTheme import (
 from routes.signup import (
     signUpBlueprint,
 )
+from routes.like import likeBlueprint
 from routes.user import userBlueprint
 from routes.verifyUser import (
     verifyUserBlueprint,
@@ -111,6 +112,8 @@ from utils.dbChecker import (
     analyticsTable,
     commentsTable,
     dbFolder,
+    likesTable,
+    pointsHistoryTable,
     postsTable,
     usersTable,
 )
@@ -229,6 +232,8 @@ usersTable()
 postsTable()
 commentsTable()
 analyticsTable()
+likesTable()
+pointsHistoryTable()
 
 
 @app.errorhandler(404)
@@ -265,6 +270,7 @@ app.register_blueprint(indexBlueprint)
 app.register_blueprint(aboutBlueprint)
 app.register_blueprint(loginBlueprint)
 app.register_blueprint(signUpBlueprint)
+app.register_blueprint(likeBlueprint)
 app.register_blueprint(logoutBlueprint)
 app.register_blueprint(searchBlueprint)
 app.register_blueprint(categoryBlueprint)

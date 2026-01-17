@@ -276,3 +276,101 @@ def analyticsTable():
         Log.success(
             f'Table: "postsAnalytics" created in "{Settings.DB_ANALYTICS_ROOT}"'
         )
+
+
+def likesTable():
+    """
+    Checks if the likes table exists in the database, and creates it if it does not.
+
+    Returns:
+        None
+    """
+
+    if exists(Settings.DB_ANALYTICS_ROOT):
+        Log.info(f'Likes database: "{Settings.DB_ANALYTICS_ROOT}" found')
+    else:
+        Log.error(f'Likes database: "{Settings.DB_ANALYTICS_ROOT}" not found')
+
+        open(Settings.DB_ANALYTICS_ROOT, "x")
+
+        Log.success(f'Likes database: "{Settings.DB_ANALYTICS_ROOT}" created')
+    Log.database(f"Connecting to '{Settings.DB_ANALYTICS_ROOT}' database")
+
+    connection = sqlite3.connect(Settings.DB_ANALYTICS_ROOT)
+    connection.set_trace_callback(Log.database)
+    cursor = connection.cursor()
+    try:
+        cursor.execute("""select id from likes; """).fetchall()
+
+        Log.info(f'Table: "likes" found in "{Settings.DB_ANALYTICS_ROOT}"')
+
+        connection.close()
+    except Exception:
+        Log.error(f'Table: "likes" not found in "{Settings.DB_ANALYTICS_ROOT}"')
+
+        likesTable = """
+        create table if not exists likes(
+            "id"    integer not null,
+            "postID"  integer,
+            "userName"  text,
+            "timeStamp" integer,
+            primary key("id" autoincrement),
+            unique("postID", "userName")
+        );"""
+
+        cursor.execute(likesTable)
+
+        connection.commit()
+
+        connection.close()
+
+        Log.success(f'Table: "likes" created in "{Settings.DB_ANALYTICS_ROOT}"')
+
+
+def pointsHistoryTable():
+    """
+    Checks if the points_history table exists in the database, and creates it if it does not.
+
+    Returns:
+        None
+    """
+
+    if exists(Settings.DB_ANALYTICS_ROOT):
+        Log.info(f'Points history database: "{Settings.DB_ANALYTICS_ROOT}" found')
+    else:
+        Log.error(f'Points history database: "{Settings.DB_ANALYTICS_ROOT}" not found')
+
+        open(Settings.DB_ANALYTICS_ROOT, "x")
+
+        Log.success(f'Points history database: "{Settings.DB_ANALYTICS_ROOT}" created')
+    Log.database(f"Connecting to '{Settings.DB_ANALYTICS_ROOT}' database")
+
+    connection = sqlite3.connect(Settings.DB_ANALYTICS_ROOT)
+    connection.set_trace_callback(Log.database)
+    cursor = connection.cursor()
+    try:
+        cursor.execute("""select id from points_history; """).fetchall()
+
+        Log.info(f'Table: "points_history" found in "{Settings.DB_ANALYTICS_ROOT}"')
+
+        connection.close()
+    except Exception:
+        Log.error(f'Table: "points_history" not found in "{Settings.DB_ANALYTICS_ROOT}"')
+
+        pointsHistoryTable = """
+        create table if not exists points_history(
+            "id"    integer not null,
+            "userName"  text,
+            "points"  integer,
+            "reason" text,
+            "timeStamp" integer,
+            primary key("id" autoincrement)
+        );"""
+
+        cursor.execute(pointsHistoryTable)
+
+        connection.commit()
+
+        connection.close()
+
+        Log.success(f'Table: "points_history" created in "{Settings.DB_ANALYTICS_ROOT}"')

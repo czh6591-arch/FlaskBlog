@@ -155,6 +155,27 @@ def post(urlID=None, slug=None):
         else:
             idForRandomVisitor = None
 
+        Log.database(f"Connecting to '{Settings.DB_ANALYTICS_ROOT}' database")
+        connection = sqlite3.connect(Settings.DB_ANALYTICS_ROOT)
+        connection.set_trace_callback(Log.database)
+        cursor = connection.cursor()
+
+        cursor.execute(
+            """select count(*) from likes where postID = ?""",
+            [(post[0])],
+        )
+        like_count = cursor.fetchone()[0]
+
+        user_liked = False
+        if "userName" in session:
+            cursor.execute(
+                """select count(*) from likes where postID = ? and userName = ?""",
+                [(post[0]), (session["userName"])],
+            )
+            user_liked = cursor.fetchone()[0] > 0
+
+        connection.close()
+
         return render_template(
             "post.html",
             id=post[0],
@@ -173,6 +194,8 @@ def post(urlID=None, slug=None):
             blogPostUrl=request.root_url,
             readingTime=calculateReadTime(post[3]),
             idForRandomVisitor=idForRandomVisitor,
+            likeCount=like_count,
+            userLiked=user_liked,
         )
 
     else:

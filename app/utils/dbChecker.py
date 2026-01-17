@@ -161,6 +161,7 @@ def postsTable():
             "category"  text not null,
             "urlID" TEXT NOT NULL,
             "abstract" text not null default "",
+            "likes" integer DEFAULT 0,
             primary key("id" autoincrement)
         );"""
 
@@ -171,6 +172,21 @@ def postsTable():
         connection.close()
 
         Log.success(f'Table: "posts" created in "{Settings.DB_POSTS_ROOT}"')
+    else:
+        # Check if likes column exists, add if not
+        try:
+            connection = sqlite3.connect(Settings.DB_POSTS_ROOT)
+            cursor = connection.cursor()
+            cursor.execute("SELECT likes FROM posts LIMIT 1")
+            connection.close()
+        except Exception:
+            Log.warning("Column 'likes' not found in posts table, adding it...")
+            connection = sqlite3.connect(Settings.DB_POSTS_ROOT)
+            cursor = connection.cursor()
+            cursor.execute("ALTER TABLE posts ADD COLUMN likes integer DEFAULT 0")
+            connection.commit()
+            connection.close()
+            Log.success("Column 'likes' added to posts table")
 
 
 def commentsTable():
@@ -276,3 +292,54 @@ def analyticsTable():
         Log.success(
             f'Table: "postsAnalytics" created in "{Settings.DB_ANALYTICS_ROOT}"'
         )
+
+
+def likesTable():
+    """
+    Checks if the likes table exists in the database, and creates it if it does not.
+
+    This table tracks which users have liked which posts.
+
+    Returns:
+        None
+    """
+
+    if exists(Settings.DB_POSTS_ROOT):
+        Log.info(f'Posts database: "{Settings.DB_POSTS_ROOT}" found')
+    else:
+        Log.error(f'Posts database: "{Settings.DB_POSTS_ROOT}" not found')
+        open(Settings.DB_POSTS_ROOT, "x")
+        Log.success(f'Posts database: "{Settings.DB_POSTS_ROOT}" created')
+    
+    Log.database(f"Connecting to '{Settings.DB_POSTS_ROOT}' database")
+    
+    connection = sqlite3.connect(Settings.DB_POSTS_ROOT)
+    connection.set_trace_callback(Log.database)
+    cursor = connection.cursor()
+    try:
+        cursor.execute("""select id from likes; """).fetchall()
+        
+        Log.info(f'Table: "likes" found in "{Settings.DB_POSTS_ROOT}"')
+        
+        connection.close()
+    except Exception:
+        Log.error(f'Table: "likes" not found in "{Settings.DB_POSTS_ROOT}"')
+        
+        likesTable = """
+        CREATE TABLE "likes" (
+            "id"    integer not null unique,
+            "postID" integer,
+            "userName" text,
+            "timeStamp" integer,
+            "pointsAwarded" integer DEFAULT 0,
+            primary key("id" autoincrement),
+            UNIQUE(postID, userName)
+        );"""
+        
+        cursor.execute(likesTable)
+        
+        connection.commit()
+        
+        connection.close()
+        
+        Log.success(f'Table: "likes" created in "{Settings.DB_POSTS_ROOT}"')

@@ -85,6 +85,7 @@ from routes.searchBar import (
 from routes.setLanguage import (
     setLanguageBlueprint,
 )
+from routes.like import likeBlueprint
 from routes.setTheme import (
     setThemeBlueprint,
 )
@@ -113,6 +114,7 @@ from utils.dbChecker import (
     dbFolder,
     postsTable,
     usersTable,
+    likesTable,
 )
 from utils.errorHandlers.csrfErrorHandler import (
     csrfErrorHandler,
@@ -229,6 +231,7 @@ usersTable()
 postsTable()
 commentsTable()
 analyticsTable()
+likesTable()
 
 
 @app.errorhandler(404)
@@ -289,6 +292,7 @@ app.register_blueprint(adminPanelCommentsBlueprint)
 app.register_blueprint(changeProfilePictureBlueprint)
 app.register_blueprint(analyticsBlueprint)
 app.register_blueprint(returnPostAnalyticsDataBlueprint)
+app.register_blueprint(likeBlueprint)
 
 
 if __name__ == "__main__":

@@ -3,11 +3,12 @@ name = "flaskBlog"
 version = "3.0.0dev"
 authors = [{ name = "Doğukan Ürker", email = "dogukanurker@icloud.com" }]
 description = "Blog application built with Flask"
-readme = "README.md"
+readme = "../README.md"
 requires-python = ">=3.9"
 dependencies = [
-    "flask-wtf>=1.2.2",
-    "flask>=3.1.0",
+    "flask-wtf>=1.2.2,<2.0",
+    "flask>=3.1.0,<4.0",
+    "werkzeug>=3.1.0,<4.0",
     "geoip2>=5.0.1",
     "passlib>=1.7.4",
     "tamga>=1.4.0",
@@ -17,3 +18,15 @@ dependencies = [
     "bleach",
     "html2text",
 ]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = []
+
+[tool.setuptools.package-data]
+""" = ["*.html", "*.css", "*.js", "*.json"]
+
+

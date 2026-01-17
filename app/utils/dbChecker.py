@@ -156,6 +156,7 @@ def postsTable():
             "banner"    BLOB not null,
             "author"    text not null,
             "views" integer,
+            "likes" integer default 0,
             "timeStamp" integer,
             "lastEditTimeStamp" integer,
             "category"  text not null,
@@ -172,6 +173,46 @@ def postsTable():
 
         Log.success(f'Table: "posts" created in "{Settings.DB_POSTS_ROOT}"')
 
+
+def likesTable():
+    """
+    Checks if the likes table exists in the database, and creates it if it does not.
+
+    Returns:
+        None
+    """
+    if exists(Settings.DB_COMMENTS_ROOT):
+        Log.info(f'Likes database: "{Settings.DB_COMMENTS_ROOT}" found')
+    else:
+        Log.error(f'Likes database: "{Settings.DB_COMMENTS_ROOT}" not found')
+        open(Settings.DB_COMMENTS_ROOT, "x")
+        Log.success(f'Likes database: "{Settings.DB_COMMENTS_ROOT}" created')
+
+    Log.database(f"Connecting to '{Settings.DB_COMMENTS_ROOT}' database")
+    connection = sqlite3.connect(Settings.DB_COMMENTS_ROOT)
+    connection.set_trace_callback(Log.database)
+    cursor = connection.cursor()
+
+    try:
+        cursor.execute("""select id from likes; """).fetchall()
+        Log.info(f'Table: "likes" found in "{Settings.DB_COMMENTS_ROOT}"')
+    except Exception:
+        Log.error(f'Table: "likes" not found in "{Settings.DB_COMMENTS_ROOT}"')
+        likesTable = """
+        CREATE TABLE "likes" (
+            "id"    integer not null unique,
+            "postID"  integer,
+            "userName" text,
+            "timeStamp" integer,
+            "hasEarnedPoints" integer default 0,
+            primary key("id" autoincrement),
+            unique("postID", "userName")
+        );"""
+        cursor.execute(likesTable)
+        Log.success(f'Table: "likes" created in "{Settings.DB_COMMENTS_ROOT}"')
+
+    connection.commit()
+    connection.close()
 
 def commentsTable():
     """

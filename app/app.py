@@ -91,6 +91,7 @@ from routes.setTheme import (
 from routes.signup import (
     signUpBlueprint,
 )
+from routes.likePost import likePostBlueprint
 from routes.user import userBlueprint
 from routes.verifyUser import (
     verifyUserBlueprint,
@@ -111,6 +112,7 @@ from utils.dbChecker import (
     analyticsTable,
     commentsTable,
     dbFolder,
+    likesTable,
     postsTable,
     usersTable,
 )
@@ -227,6 +229,7 @@ else:
 dbFolder()
 usersTable()
 postsTable()
+likesTable()
 commentsTable()
 analyticsTable()
 
@@ -289,6 +292,7 @@ app.register_blueprint(adminPanelCommentsBlueprint)
 app.register_blueprint(changeProfilePictureBlueprint)
 app.register_blueprint(analyticsBlueprint)
 app.register_blueprint(returnPostAnalyticsDataBlueprint)
+app.register_blueprint(likePostBlueprint)
 
 
 if __name__ == "__main__":

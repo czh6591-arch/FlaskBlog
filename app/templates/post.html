@@ -72,9 +72,7 @@
             </div>
             <a
                 target="_blank"
-                href="https://x.com/intent/tweet?text={{ title }} by {{ author }} on {{
-          appName
-        }} {{ request.base_url }}"
+                href="https://x.com/intent/tweet?text={{ title }} by {{ author }} on {{ appName }} {{ request.base_url }}"
             >
                 <i
                     class="hover:text-rose-500 duration-150 ti ti-brand-x text-2xl"
@@ -90,6 +88,25 @@
                 </div>
             </h5>
             <h5 class="time">{{ timeStamp }}</h5>
+        </div>
+
+        <div class="flex w-full justify-between my-1">
+            <div class="flex items-center">
+                <form id="likeForm" method="POST" action="/like-post/{{ id }}" class="flex items-center">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button
+                        type="submit"
+                        id="likeButton"
+                        class="flex items-center hover:text-rose-500 duration-150"
+                        {% if is_post_liked %}
+                        style="color: #f43f5e;"
+                        {% endif %}
+                    >
+                        <i id="likeIcon" class="{% if is_post_liked %}ti-heart-filled text-rose-500{% else %}ti-heart{% endif %} mr-1 text-2xl"></i>
+                        <span id="likeCount">{{ post_likes }}</span>
+                    </button>
+                </form>
+            </div>
         </div>
 
         <div class="flex w-full justify-between my-1">

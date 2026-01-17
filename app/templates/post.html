@@ -28,6 +28,54 @@
 <script>
     let visitorID = parseInt("{{ idForRandomVisitor | safe }}");
     const csrfToken = "{{ csrf_token() }}";
+    let isLiked = {{ 'true' if userLiked else 'false' }};
+
+    async function toggleLike(postID, event) {
+        if (event) {
+            event.preventDefault();
+        }
+        
+        console.log('toggleLike called with postID:', postID);
+        console.log('csrfToken:', csrfToken);
+        
+        try {
+            const response = await fetch(`/like/${postID}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                }
+            });
+
+            console.log('Response status:', response.status);
+            const data = await response.json();
+            console.log('Response data:', data);
+
+            if (data.success) {
+                isLiked = data.liked;
+                document.getElementById('likeCount').textContent = data.likeCount;
+                
+                const likeIcon = document.getElementById('likeIcon');
+                if (isLiked) {
+                    likeIcon.classList.add('text-rose-500');
+                } else {
+                    likeIcon.classList.remove('text-rose-500');
+                }
+
+                if (data.pointsEarned > 0) {
+                    alert(`您获得了 ${data.pointsEarned} 积分！`);
+                }
+            } else {
+                console.error('Server returned error:', data.message);
+                if (data.message === 'Not logged in') {
+                    alert('请先登录后再点赞');
+                }
+            }
+        } catch (error) {
+            console.error('Error toggling like:', error);
+            alert('点赞失败，请检查网络连接');
+        }
+    }
 </script>
 <div
     class="w-11/12 md:w-5/6 lg:w-7/12 xl:w-5/12 mx-auto mt-6 md:mt-10 break-words"
@@ -90,6 +138,19 @@
                 </div>
             </h5>
             <h5 class="time">{{ timeStamp }}</h5>
+        </div>
+
+        <div class="flex w-full justify-between my-1">
+            <button
+                id="likeButton"
+                type="button"
+                class="flex items-center hover:text-rose-500 duration-150"
+                onclick="toggleLike({{ id }}, event)"
+            >
+                <i id="likeIcon" class="ti ti-heart mr-1 text-2xl {{ 'text-rose-500' if userLiked else '' }}"></i>
+                <span id="likeCount">{{ likeCount }}</span>
+            </button>
+            <h5 class="time"></h5>
         </div>
 
         <div class="flex w-full justify-between my-1">

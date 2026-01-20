@@ -132,10 +132,10 @@ def signup():
 
                                 mail = EmailMessage()
                                 mail.set_content(
-                                    f"Hi {userName}👋,\n Welcome to {Settings.APP_NAME}"
+                                    f"Hi {userName}\u1F44B,\n Welcome to {Settings.APP_NAME}"
                                 )
                                 mail.add_alternative(
-                                    f"""
+                                    f"""\
                                 <html>
                                 <body>
                                     <div
@@ -164,12 +164,11 @@ def signup():
                                 server.quit()
                                 Log.success(f"Welcome email sent to {email}")
                             except smtplib.SMTPAuthenticationError as e:
-                                Log.error(f"SMTP Authentication Error when sending email to {email}: {str(e)}")
-                            except smtplib.SMTPException as e:
-                                Log.error(f"SMTP Error when sending email to {email}: {str(e)}")
+                                Log.error(f"SMTP Authentication Error when sending welcome email: {e}")
+                                # Continue registration process even if email fails
                             except Exception as e:
-                                Log.error(f"Error when sending email to {email}: {str(e)}")
-                            # Continue with registration process even if email sending fails
+                                Log.error(f"Error sending welcome email: {e}")
+                                # Continue registration process even if email fails
 
                             return redirect("/verifyUser/codesent=false")
                         else:

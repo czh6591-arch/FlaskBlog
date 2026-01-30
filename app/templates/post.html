@@ -28,6 +28,8 @@
 <script>
     let visitorID = parseInt("{{ idForRandomVisitor | safe }}");
     const csrfToken = "{{ csrf_token() }}";
+    const postID = {{ id }};
+    const isLoggedIn = {{ "true" if session["userName"] else "false" }};
 </script>
 <div
     class="w-11/12 md:w-5/6 lg:w-7/12 xl:w-5/12 mx-auto mt-6 md:mt-10 break-words"
@@ -89,6 +91,24 @@
                     {{ views }}
                 </div>
             </h5>
+            <h5 class="time">{{ timeStamp }}</h5>
+        </div>
+
+        <!-- Like Button Section -->
+        <div class="flex w-full justify-between my-1">
+            <div class="flex items-center">
+                {% if session["userName"] %}
+                <button id="likeButton" class="flex items-center hover:text-rose-500 duration-150">
+                    <i id="likeIcon" class="ti ti-heart mr-1 text-2xl"></i>
+                    <span id="likeCount">0</span>
+                </button>
+                {% else %}
+                <div class="flex items-center opacity-75">
+                    <i class="ti ti-heart mr-1 text-2xl"></i>
+                    <span id="likeCount">0</span>
+                </div>
+                {% endif %}
+            </div>
             <h5 class="time">{{ timeStamp }}</h5>
         </div>
 
@@ -198,4 +218,55 @@
 </div>
 
 <script src="{{ url_for('static', filename='js/post.js') }}"></script>
+<script>
+    // Like functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const likeButton = document.getElementById('likeButton');
+        const likeIcon = document.getElementById('likeIcon');
+        const likeCount = document.getElementById('likeCount');
+        
+        // Load initial like status and count
+        fetch(`/like/status?postID=${postID}`)
+            .then(response => response.json())
+            .then(data => {
+                likeCount.textContent = data.likeCount;
+                if (data.isLiked) {
+                    likeIcon.classList.add('text-rose-500');
+                    likeIcon.classList.remove('ti-heart');
+                    likeIcon.classList.add('ti-heart-filled');
+                }
+            })
+            .catch(error => console.error('Error loading like status:', error));
+        
+        // Handle like button click
+        if (likeButton) {
+            likeButton.addEventListener('click', function() {
+                fetch('/like', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        postID: postID
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    likeCount.textContent = data.likeCount;
+                    if (data.isLiked) {
+                        likeIcon.classList.add('text-rose-500');
+                        likeIcon.classList.remove('ti-heart');
+                        likeIcon.classList.add('ti-heart-filled');
+                    } else {
+                        likeIcon.classList.remove('text-rose-500');
+                        likeIcon.classList.remove('ti-heart-filled');
+                        likeIcon.classList.add('ti-heart');
+                    }
+                })
+                .catch(error => console.error('Error toggling like:', error));
+            });
+        }
+    });
+</script>
 {% endblock body %}

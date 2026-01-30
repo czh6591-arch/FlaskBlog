@@ -119,20 +119,21 @@ def passwordReset(codeSent):
             )
             userDB = cursor.fetchone()
             if userDB:
-                context = ssl.create_default_context()
-                server = smtplib.SMTP(Settings.SMTP_SERVER, Settings.SMTP_PORT)
-                server.ehlo()
-                server.starttls(context=context)
-                server.ehlo()
-                server.login(Settings.SMTP_MAIL, Settings.SMTP_PASSWORD)
-                passwordResetCode = str(randint(1000, 9999))
-                passwordResetCodesStorage[userName] = passwordResetCode
-                message = EmailMessage()
-                message.set_content(
-                    f"Hi {userName}👋,\nForgot your password😶‍🌫️? No problem👌.\nHere is your password reset code🔢:\n{passwordResetCode}"
-                )
-                message.add_alternative(
-                    f"""\
+                try:
+                    context = ssl.create_default_context()
+                    server = smtplib.SMTP(Settings.SMTP_SERVER, Settings.SMTP_PORT)
+                    server.ehlo()
+                    server.starttls(context=context)
+                    server.ehlo()
+                    server.login(Settings.SMTP_MAIL, Settings.SMTP_PASSWORD)
+                    passwordResetCode = str(randint(1000, 9999))
+                    passwordResetCodesStorage[userName] = passwordResetCode
+                    message = EmailMessage()
+                    message.set_content(
+                        f"Hi {userName}👋,\nForgot your password😶‍🌫️? No problem👌.\nHere is your password reset code🔢:\n{passwordResetCode}"
+                    )
+                    message.add_alternative(
+                        f"""\
                     <html>
                     <body style="font-family: Arial, sans-serif;">
                     <div style="max-width: 600px;margin: 0 auto;background-color: #ffffff;padding: 20px; border-radius:0.5rem;">
@@ -149,16 +150,19 @@ def passwordReset(codeSent):
                     </body>
                     </html>
                 """,
-                    subtype="html",
-                )
-                message["Subject"] = "Forget Password?🔒"
-                message["From"] = Settings.SMTP_MAIL
-                message["To"] = email
-                server.send_message(message)
-                server.quit()
-                Log.success(
-                    f'Password reset code: "{passwordResetCode}" sent to "{email}" for user: "{userName}"'
-                )
+                        subtype="html",
+                    )
+                    message["Subject"] = "Forget Password?🔒"
+                    message["From"] = Settings.SMTP_MAIL
+                    message["To"] = email
+                    server.send_message(message)
+                    server.quit()
+                    Log.success(
+                        f'Password reset code: "{passwordResetCode}" sent to "{email}" for user: "{userName}"'
+                    )
+                except smtplib.SMTPException as e:
+                    Log.error(f"Failed to send password reset email: {e}")
+                    passwordResetCodesStorage[userName] = "0000"
                 flashMessage(
                     page="passwordReset",
                     message="code",

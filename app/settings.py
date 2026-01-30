@@ -54,7 +54,7 @@ class Settings:
     APP_VERSION = "3.0.0dev"
     APP_ROOT_PATH = "."
     APP_HOST = "localhost"
-    APP_PORT = 1283
+    APP_PORT = 5001
     DEBUG_MODE = True
 
     # Feature Toggles
@@ -122,6 +122,8 @@ class Settings:
     DB_POSTS_ROOT = DB_FOLDER_ROOT + "posts.db"
     DB_COMMENTS_ROOT = DB_FOLDER_ROOT + "comments.db"
     DB_ANALYTICS_ROOT = DB_FOLDER_ROOT + "analytics.db"
+    DB_LIKES_ROOT = DB_FOLDER_ROOT + "likes.db"
+    DB_POINTS_HISTORY_ROOT = DB_FOLDER_ROOT + "pointsHistory.db"
 
     # SMTP Mail Configuration
     SMTP_SERVER = "smtp.gmail.com"

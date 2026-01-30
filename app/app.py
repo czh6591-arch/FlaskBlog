@@ -54,6 +54,7 @@ from routes.editPost import (
 from routes.index import (
     indexBlueprint,
 )
+from routes.like import likeBlueprint
 from routes.login import (
     loginBlueprint,
 )
@@ -113,6 +114,8 @@ from utils.dbChecker import (
     dbFolder,
     postsTable,
     usersTable,
+    likesTable,
+    pointsHistoryTable,
 )
 from utils.errorHandlers.csrfErrorHandler import (
     csrfErrorHandler,
@@ -229,6 +232,8 @@ usersTable()
 postsTable()
 commentsTable()
 analyticsTable()
+likesTable()
+pointsHistoryTable()
 
 
 @app.errorhandler(404)
@@ -263,6 +268,7 @@ app.register_blueprint(postBlueprint)
 app.register_blueprint(userBlueprint)
 app.register_blueprint(indexBlueprint)
 app.register_blueprint(aboutBlueprint)
+app.register_blueprint(likeBlueprint)
 app.register_blueprint(loginBlueprint)
 app.register_blueprint(signUpBlueprint)
 app.register_blueprint(logoutBlueprint)

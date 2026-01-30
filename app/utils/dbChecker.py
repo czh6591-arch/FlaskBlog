@@ -276,3 +276,109 @@ def analyticsTable():
         Log.success(
             f'Table: "postsAnalytics" created in "{Settings.DB_ANALYTICS_ROOT}"'
         )
+
+
+def likesTable():
+    """
+    Checks if the likes table exists in the database, and creates it if it does not.
+
+    Returns:
+        None
+    """
+
+    likes_db_path = Settings.DB_FOLDER_ROOT + "likes.db"
+    
+    if exists(likes_db_path):
+        Log.info(f'Likes database: "{likes_db_path}" found')
+    else:
+        Log.error(f'Likes database: "{likes_db_path}" not found')
+
+        open(likes_db_path, "x")
+
+        Log.success(f'Likes database: "{likes_db_path}" created')
+    
+    Log.database(f"Connecting to '{likes_db_path}' database")
+
+    connection = sqlite3.connect(likes_db_path)
+    connection.set_trace_callback(Log.database)
+    cursor = connection.cursor()
+    try:
+        cursor.execute("""select id from likes; """).fetchall()
+
+        Log.info(f'Table: "likes" found in "{likes_db_path}"')
+
+        connection.close()
+    except Exception:
+        Log.error(f'Table: "likes" not found in "{likes_db_path}"')
+
+        likesTable = """
+        create table if not exists likes(
+            "id"    integer not null,
+            "postID"  integer not null,
+            "userName"  text not null,
+            "timeStamp" integer not null,
+            primary key("id" autoincrement),
+            unique(postID, userName)
+        );"""
+
+        cursor.execute(likesTable)
+
+        connection.commit()
+
+        connection.close()
+
+        Log.success(f'Table: "likes" created in "{likes_db_path}"')
+
+
+def pointsHistoryTable():
+    """
+    Checks if the pointsHistory table exists in the database, and creates it if it does not.
+    This table tracks points earned from likes to enforce daily limits.
+
+    Returns:
+        None
+    """
+
+    points_history_db_path = Settings.DB_FOLDER_ROOT + "pointsHistory.db"
+    
+    if exists(points_history_db_path):
+        Log.info(f'PointsHistory database: "{points_history_db_path}" found')
+    else:
+        Log.error(f'PointsHistory database: "{points_history_db_path}" not found')
+
+        open(points_history_db_path, "x")
+
+        Log.success(f'PointsHistory database: "{points_history_db_path}" created')
+    
+    Log.database(f"Connecting to '{points_history_db_path}' database")
+
+    connection = sqlite3.connect(points_history_db_path)
+    connection.set_trace_callback(Log.database)
+    cursor = connection.cursor()
+    try:
+        cursor.execute("""select id from pointsHistory; """).fetchall()
+
+        Log.info(f'Table: "pointsHistory" found in "{points_history_db_path}"')
+
+        connection.close()
+    except Exception:
+        Log.error(f'Table: "pointsHistory" not found in "{points_history_db_path}"')
+
+        pointsHistoryTable = """
+        create table if not exists pointsHistory(
+            "id"    integer not null,
+            "userName"  text not null,
+            "postID"  integer not null,
+            "points"  integer not null,
+            "date"  text not null,  -- Format: YYYY-MM-DD
+            "timeStamp" integer not null,
+            primary key("id" autoincrement)
+        );"""
+
+        cursor.execute(pointsHistoryTable)
+
+        connection.commit()
+
+        connection.close()
+
+        Log.success(f'Table: "pointsHistory" created in "{points_history_db_path}"')

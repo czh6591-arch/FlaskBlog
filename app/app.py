@@ -54,6 +54,9 @@ from routes.editPost import (
 from routes.index import (
     indexBlueprint,
 )
+from routes.like import (
+    likeBlueprint,
+)
 from routes.login import (
     loginBlueprint,
 )
@@ -289,6 +292,7 @@ app.register_blueprint(adminPanelCommentsBlueprint)
 app.register_blueprint(changeProfilePictureBlueprint)
 app.register_blueprint(analyticsBlueprint)
 app.register_blueprint(returnPostAnalyticsDataBlueprint)
+app.register_blueprint(likeBlueprint)
 
 
 if __name__ == "__main__":

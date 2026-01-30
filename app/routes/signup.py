@@ -120,21 +120,22 @@ def signup():
                             )
 
                             # Send welcome email
-                            context = ssl.create_default_context()
-                            server = smtplib.SMTP(
-                                Settings.SMTP_SERVER, Settings.SMTP_PORT
-                            )
-                            server.ehlo()
-                            server.starttls(context=context)
-                            server.ehlo()
-                            server.login(Settings.SMTP_MAIL, Settings.SMTP_PASSWORD)
+                            try:
+                                context = ssl.create_default_context()
+                                server = smtplib.SMTP(
+                                    Settings.SMTP_SERVER, Settings.SMTP_PORT
+                                )
+                                server.ehlo()
+                                server.starttls(context=context)
+                                server.ehlo()
+                                server.login(Settings.SMTP_MAIL, Settings.SMTP_PASSWORD)
 
-                            mail = EmailMessage()
-                            mail.set_content(
-                                f"Hi {userName}👋,\n Welcome to {Settings.APP_NAME}"
-                            )
-                            mail.add_alternative(
-                                f"""\
+                                mail = EmailMessage()
+                                mail.set_content(
+                                    f"Hi {userName}👋,\n Welcome to {Settings.APP_NAME}"
+                                )
+                                mail.add_alternative(
+                                    f"""\
                             <html>
                             <body>
                                 <div
@@ -153,14 +154,16 @@ def signup():
                             </body>
                             </html>
                             """,
-                                subtype="html",
-                            )
-                            mail["Subject"] = f"Welcome to {Settings.APP_NAME}"
-                            mail["From"] = Settings.SMTP_MAIL
-                            mail["To"] = email
+                                    subtype="html",
+                                )
+                                mail["Subject"] = f"Welcome to {Settings.APP_NAME}"
+                                mail["From"] = Settings.SMTP_MAIL
+                                mail["To"] = email
 
-                            server.send_message(mail)
-                            server.quit()
+                                server.send_message(mail)
+                                server.quit()
+                            except smtplib.SMTPException as e:
+                                Log.error(f"Failed to send welcome email: {e}")
 
                             return redirect("/verifyUser/codesent=false")
                         else:

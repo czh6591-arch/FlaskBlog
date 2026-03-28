@@ -1,7 +1,4 @@
-import smtplib
 import sqlite3
-import ssl
-from email.message import EmailMessage
 
 from flask import (
     Blueprint,
@@ -18,6 +15,7 @@ from utils.addPoints import addPoints
 from utils.flashMessage import flashMessage
 from utils.forms.SignUpForm import SignUpForm
 from utils.log import Log
+from utils.send_mail import send_email
 from utils.time import currentTimeStamp
 
 signUpBlueprint = Blueprint("signup", __name__)
@@ -120,21 +118,8 @@ def signup():
                             )
 
                             # Send welcome email
-                            context = ssl.create_default_context()
-                            server = smtplib.SMTP(
-                                Settings.SMTP_SERVER, Settings.SMTP_PORT
-                            )
-                            server.ehlo()
-                            server.starttls(context=context)
-                            server.ehlo()
-                            server.login(Settings.SMTP_MAIL, Settings.SMTP_PASSWORD)
-
-                            mail = EmailMessage()
-                            mail.set_content(
-                                f"Hi {userName}👋,\n Welcome to {Settings.APP_NAME}"
-                            )
-                            mail.add_alternative(
-                                f"""\
+                            plain_content = f"Hi {userName}👋,\n Welcome to {Settings.APP_NAME}"
+                            html_content = f"""\
                             <html>
                             <body>
                                 <div
@@ -152,15 +137,11 @@ def signup():
                                 </div>
                             </body>
                             </html>
-                            """,
-                                subtype="html",
-                            )
-                            mail["Subject"] = f"Welcome to {Settings.APP_NAME}"
-                            mail["From"] = Settings.SMTP_MAIL
-                            mail["To"] = email
-
-                            server.send_message(mail)
-                            server.quit()
+                            """
+                            subject = f"Welcome to {Settings.APP_NAME}"
+                            
+                            # 尝试发送邮件，但即使失败也继续注册流程
+                            send_email(to_email=email, subject=subject, plain_content=plain_content, html_content=html_content)
 
                             return redirect("/verifyUser/codesent=false")
                         else:

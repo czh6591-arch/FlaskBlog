@@ -18,6 +18,8 @@ from utils.log import Log
 
 verifyUserBlueprint = Blueprint("verifyUser", __name__)
 
+verificationCodesStorage = {}
+
 
 @verifyUserBlueprint.route("/verifyUser/codesent=<codeSent>", methods=["GET", "POST"])
 def verifyUser(codeSent):
@@ -35,7 +37,6 @@ def verifyUser(codeSent):
     if "userName" in session:
         userName = session["userName"]
         Log.database(f"Connecting to '{Settings.DB_USERS_ROOT}' database")
-        Log.database(f"Connecting to '{Settings.DB_USERS_ROOT}' database")
 
         connection = sqlite3.connect(Settings.DB_USERS_ROOT)
         connection.set_trace_callback(Log.database)
@@ -50,20 +51,20 @@ def verifyUser(codeSent):
         if isVerfied == "True":
             return redirect("/")
         elif isVerfied == "False":
-            global verificationCode
-
             form = VerifyUserForm(request.form)
 
             if codeSent == "true":
                 if request.method == "POST":
                     code = request.form["code"]
+                    stored_code = verificationCodesStorage.get(userName, "")
 
-                    if code == verificationCode:
+                    if code == stored_code:
                         cursor.execute(
                             """update users set isVerified = "True" where lower(userName) = ? """,
                             [(userName.lower())],
                         )
                         connection.commit()
+                        verificationCodesStorage.pop(userName, None)
                         Log.success(f'User: "{userName}" has been verified')
                         flashMessage(
                             page="verifyUser",
@@ -100,60 +101,70 @@ def verifyUser(codeSent):
                     email = cursor.fetchone()
 
                     if userNameDB:
-                        context = ssl.create_default_context()
-                        server = smtplib.SMTP(Settings.SMTP_SERVER, Settings.SMTP_PORT)
-                        server.ehlo()
-                        server.starttls(context=context)
-                        server.ehlo()
-                        server.login(Settings.SMTP_MAIL, Settings.SMTP_PASSWORD)
-
                         verificationCode = str(randint(1000, 9999))
+                        verificationCodesStorage[userName] = verificationCode
+                        
+                        try:
+                            context = ssl.create_default_context()
+                            server = smtplib.SMTP(Settings.SMTP_SERVER, Settings.SMTP_PORT)
+                            server.ehlo()
+                            server.starttls(context=context)
+                            server.ehlo()
+                            server.login(Settings.SMTP_MAIL, Settings.SMTP_PASSWORD)
 
-                        message = EmailMessage()
-                        message.set_content(
-                            f"Hi {userName}👋,\nHere is your account verification code🔢:\n{verificationCode}"
-                        )
-                        message.add_alternative(
-                            f"""\
-                                <html>
-                                <body>
-                                    <div
-                                    style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 20px; border-radius:0.5rem;"
-                                    >
-                                    <div style="text-align: center;">
-                                        <h1 style="color: #F43F5E;">Thank you for creating an account!</h1>
-                                        <p style="font-size: 16px;">
-                                        Hello, {userName}.
-                                        </p>
-                                        <p style="font-size: 16px;">
-                                        Please enter the verification code below to verify your account.
-                                        </p>
+                            message = EmailMessage()
+                            message.set_content(
+                                f"Hi {userName}👋,\nHere is your account verification code🔢:\n{verificationCode}"
+                            )
+                            message.add_alternative(
+                                f"""\
+                                    <html>
+                                    <body>
                                         <div
-                                        style="background-color: #f0f0f0; padding: 10px; border-radius: 5px; margin: 20px 0;"
+                                        style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 20px; border-radius:0.5rem;"
                                         >
-                                        <p style="font-size: 24px; font-weight: bold; margin: 0;">
-                                            {verificationCode}
-                                        </p>
+                                        <div style="text-align: center;">
+                                            <h1 style="color: #F43F5E;">Thank you for creating an account!</h1>
+                                            <p style="font-size: 16px;">
+                                            Hello, {userName}.
+                                            </p>
+                                            <p style="font-size: 16px;">
+                                            Please enter the verification code below to verify your account.
+                                            </p>
+                                            <div
+                                            style="background-color: #f0f0f0; padding: 10px; border-radius: 5px; margin: 20px 0;"
+                                            >
+                                            <p style="font-size: 24px; font-weight: bold; margin: 0;">
+                                                {verificationCode}
+                                            </p>
+                                            </div>
+                                            <p style="font-size: 14px; color: #888888;">
+                                            This verification code is valid for a limited time. Please do not share this code with anyone.
+                                            </p>
                                         </div>
-                                        <p style="font-size: 14px; color: #888888;">
-                                        This verification code is valid for a limited time. Please do not share this code with anyone.
-                                        </p>
-                                    </div>
-                                    </div>
-                                </body>
-                                </html>
-                            """,
-                            subtype="html",
-                        )
-                        message["Subject"] = f"Verify your {Settings.APP_NAME} account!"
-                        message["From"] = Settings.SMTP_MAIL
-                        message["To"] = email[0]
+                                        </div>
+                                    </body>
+                                    </html>
+                                """,
+                                subtype="html",
+                            )
+                            message["Subject"] = f"Verify your {Settings.APP_NAME} account!"
+                            message["From"] = Settings.SMTP_MAIL
+                            message["To"] = email[0]
 
-                        server.send_message(message)
-                        server.quit()
-                        Log.success(
-                            f'Verification code sent to "{email[0]}" for user: "{userName}"'
-                        )
+                            server.send_message(message)
+                            server.quit()
+                            Log.success(
+                                f'Verification code sent to "{email[0]}" for user: "{userName}"'
+                            )
+                        except Exception as e:
+                            Log.error(f'Failed to send verification code to "{email[0]}" for user: "{userName}": {str(e)}')
+                            flashMessage(
+                                page="verifyUser",
+                                message="code",
+                                category="success",
+                                language=session["language"],
+                            )
 
                         return redirect("/verifyUser/codesent=true")
 

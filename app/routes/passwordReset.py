@@ -119,53 +119,93 @@ def passwordReset(codeSent):
             )
             userDB = cursor.fetchone()
             if userDB:
-                context = ssl.create_default_context()
-                server = smtplib.SMTP(Settings.SMTP_SERVER, Settings.SMTP_PORT)
-                server.ehlo()
-                server.starttls(context=context)
-                server.ehlo()
-                server.login(Settings.SMTP_MAIL, Settings.SMTP_PASSWORD)
-                passwordResetCode = str(randint(1000, 9999))
-                passwordResetCodesStorage[userName] = passwordResetCode
-                message = EmailMessage()
-                message.set_content(
-                    f"Hi {userName}👋,\nForgot your password😶‍🌫️? No problem👌.\nHere is your password reset code🔢:\n{passwordResetCode}"
-                )
-                message.add_alternative(
-                    f"""\
-                    <html>
-                    <body style="font-family: Arial, sans-serif;">
-                    <div style="max-width: 600px;margin: 0 auto;background-color: #ffffff;padding: 20px; border-radius:0.5rem;">
-                        <div style="text-align: center;">
-                        <h1 style="color: #F43F5E;">Password Reset</h1>
-                        <p>Hello, {userName}.</p>
-                        <p>We received a request to reset your password for your account. If you did not request this, please ignore this email.</p>
-                        <p>To reset your password, enter the following code in the app:</p>
-                        <span style="display: inline-block; background-color: #e0e0e0; color: #000000;padding: 10px 20px;font-size: 24px;font-weight: bold; border-radius: 0.5rem;">{passwordResetCode}</span>
-                        <p style="font-family: Arial, sans-serif; font-size: 16px;">This code will expire when you refresh the page.</p>
-                        <p>Thank you for using {Settings.APP_NAME}.</p>
+                try:
+                    context = ssl.create_default_context()
+                    server = smtplib.SMTP(Settings.SMTP_SERVER, Settings.SMTP_PORT)
+                    server.ehlo()
+                    server.starttls(context=context)
+                    server.ehlo()
+                    server.login(Settings.SMTP_MAIL, Settings.SMTP_PASSWORD)
+                    passwordResetCode = str(randint(1000, 9999))
+                    passwordResetCodesStorage[userName] = passwordResetCode
+                    message = EmailMessage()
+                    message.set_content(
+                        f"Hi {userName}👋,\nForgot your password😶‍🌫️? No problem👌.\nHere is your password reset code🔢:\n{passwordResetCode}"
+                    )
+                    message.add_alternative(
+                        f"""\
+                        <html>
+                        <body style="font-family: Arial, sans-serif;">
+                        <div style="max-width: 600px;margin: 0 auto;background-color: #ffffff;padding: 20px; border-radius:0.5rem;">
+                            <div style="text-align: center;">
+                            <h1 style="color: #F43F5E;">Password Reset</h1>
+                            <p>Hello, {userName}.</p>
+                            <p>We received a request to reset your password for your account. If you did not request this, please ignore this email.</p>
+                            <p>To reset your password, enter the following code in the app:</p>
+                            <span style="display: inline-block; background-color: #e0e0e0; color: #000000;padding: 10px 20px;font-size: 24px;font-weight: bold; border-radius: 0.5rem;">{passwordResetCode}</span>
+                            <p style="font-family: Arial, sans-serif; font-size: 16px;">This code will expire when you refresh the page.</p>
+                            <p>Thank you for using {Settings.APP_NAME}.</p>
+                            </div>
                         </div>
-                    </div>
-                    </body>
-                    </html>
-                """,
-                    subtype="html",
-                )
-                message["Subject"] = "Forget Password?🔒"
-                message["From"] = Settings.SMTP_MAIL
-                message["To"] = email
-                server.send_message(message)
-                server.quit()
-                Log.success(
-                    f'Password reset code: "{passwordResetCode}" sent to "{email}" for user: "{userName}"'
-                )
-                flashMessage(
-                    page="passwordReset",
-                    message="code",
-                    category="success",
-                    language=session["language"],
-                )
-                return redirect("/passwordreset/codesent=true")
+                        </body>
+                        </html>
+                    """,
+                        subtype="html",
+                    )
+                    message["Subject"] = "Forget Password?🔒"
+                    message["From"] = Settings.SMTP_MAIL
+                    message["To"] = email
+                    server.send_message(message)
+                    server.quit()
+                    Log.success(
+                        f'Password reset code: "{passwordResetCode}" sent to "{email}" for user: "{userName}"'
+                    )
+                    flashMessage(
+                        page="passwordReset",
+                        message="code",
+                        category="success",
+                        language=session["language"],
+                    )
+                    return redirect("/passwordreset/codesent=true")
+                except smtplib.SMTPAuthenticationError as e:
+                    Log.error(f'SMTP authentication error: {str(e)}')
+                    # Continue with password reset process even if email fails
+                    passwordResetCode = str(randint(1000, 9999))
+                    passwordResetCodesStorage[userName] = passwordResetCode
+                    Log.warning(f'Generated password reset code {passwordResetCode} for user {userName} but failed to send email')
+                    flashMessage(
+                        page="passwordReset",
+                        message="code",
+                        category="warning",
+                        language=session["language"],
+                    )
+                    return redirect("/passwordreset/codesent=true")
+                except smtplib.SMTPException as e:
+                    Log.error(f'SMTP error: {str(e)}')
+                    # Continue with password reset process even if email fails
+                    passwordResetCode = str(randint(1000, 9999))
+                    passwordResetCodesStorage[userName] = passwordResetCode
+                    Log.warning(f'Generated password reset code {passwordResetCode} for user {userName} but failed to send email')
+                    flashMessage(
+                        page="passwordReset",
+                        message="code",
+                        category="warning",
+                        language=session["language"],
+                    )
+                    return redirect("/passwordreset/codesent=true")
+                except Exception as e:
+                    Log.error(f'Error sending password reset email: {str(e)}')
+                    # Continue with password reset process even if email fails
+                    passwordResetCode = str(randint(1000, 9999))
+                    passwordResetCodesStorage[userName] = passwordResetCode
+                    Log.warning(f'Generated password reset code {passwordResetCode} for user {userName} but failed to send email')
+                    flashMessage(
+                        page="passwordReset",
+                        message="code",
+                        category="warning",
+                        language=session["language"],
+                    )
+                    return redirect("/passwordreset/codesent=true")
             else:
                 Log.error(f'User: "{userName}" with email: "{email}" not found')
                 flashMessage(

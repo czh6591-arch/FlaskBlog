@@ -30,6 +30,7 @@ def signup():
 
     If the user is already signed in, they will be redirected to the homepage.
     If the user submits the sign up form, their information is checked to ensure it is valid.
+    Usernames can now be duplicated, only email must be unique.
     If the information is valid, their account is created and they are signed in.
 
     Returns:
@@ -56,12 +57,10 @@ def signup():
                 connection.set_trace_callback(Log.database)
                 cursor = connection.cursor()
 
-                cursor.execute("select userName from users")
-                users = str(cursor.fetchall())
                 cursor.execute("select email from users")
                 mails = str(cursor.fetchall())
 
-                if userName not in users and email not in mails:
+                if email not in mails:
                     if passwordConfirm == password:
                         if userName.isascii():
                             password = encryption.hash(password)
@@ -84,7 +83,6 @@ def signup():
                                     f"Signup reCAPTCHA | verification: {verifyResponse['success']} | score: {verifyResponse.get('score')}",
                                 )
 
-                            # Create user account
                             connection = sqlite3.connect(Settings.DB_USERS_ROOT)
                             connection.set_trace_callback(Log.database)
                             cursor = connection.cursor()
@@ -119,7 +117,6 @@ def signup():
                                 language=session["language"],
                             )
 
-                            # Send welcome email
                             context = ssl.create_default_context()
                             server = smtplib.SMTP(
                                 Settings.SMTP_SERVER, Settings.SMTP_PORT
@@ -183,29 +180,12 @@ def signup():
                             language=session["language"],
                         )
 
-                if userName in users and email in mails:
-                    Log.error(f'"{userName}" & "{email}" is unavailable ')
-                    flashMessage(
-                        page="signup",
-                        message="taken",
-                        category="error",
-                        language=session["language"],
-                    )
-                if userName not in users and email in mails:
+                else:
                     Log.error(f'This email "{email}" is unavailable')
 
                     flashMessage(
                         page="signup",
                         message="email",
-                        category="error",
-                        language=session["language"],
-                    )
-                if userName in users and email not in mails:
-                    Log.error(f'This username "{userName}" is unavailable')
-
-                    flashMessage(
-                        page="signup",
-                        message="username",
                         category="error",
                         language=session["language"],
                     )

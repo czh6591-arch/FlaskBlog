@@ -15,9 +15,9 @@ class LoginForm(Form):
     This class creates a form for logging in.
     """
 
-    userName = StringField(
-        "Username",
-        [validators.Length(min=4, max=25), validators.InputRequired()],
+    email = StringField(
+        "Email",
+        [validators.Length(min=3, max=100), validators.InputRequired()],
     )
 
     password = PasswordField(

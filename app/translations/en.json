@@ -264,7 +264,8 @@
       "same": "New password can not be same with old password.",
       "match": "Passwords do not match.",
       "notFound": "User not found.",
-      "wrong": "Wrong code."
+      "wrong": "Wrong code.",
+      "mailError": "Password reset email failed to send. Please try again later."
     },
     "delete": {
       "user": "User has been deleted.",
@@ -283,13 +284,15 @@
       "username": "This username is already taken.",
       "email": "This email is already taken.",
       "password": "Passwords do not match.",
-      "taken": "This username and email is already taken."
+      "taken": "This username and email is already taken.",
+      "mailError": "Sign up successful, but verification email failed to send. Please try again later."
     },
     "verifyUser": {
       "success": "Your account has been verified.",
       "code": "Code has been sent.",
       "notFound": "User not found.",
-      "wrong": "Wrong code."
+      "wrong": "Wrong code.",
+      "mailError": "Verification email failed to send. Please try again later."
     },
     "error": {
       "wrongCall": "You made a wrong flash message call on server side."

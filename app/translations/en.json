@@ -81,7 +81,10 @@
     "default": "default seed is your username",
     "info": "click for more information about profile picture seeds",
     "set": "Set Profile Picture",
-    "placeholder": "Enter seed for profile picture"
+    "placeholder": "Enter seed for profile picture",
+    "uploadButton": "Upload Avatar",
+    "selectImage": "Select Image",
+    "sizeHint": "Recommended image size: 96x96 or larger"
   },
   "changeUserName": {
     "title": "Change Username",
@@ -227,13 +230,21 @@
       "login": "You need to login to change your password."
     },
     "changeProfilePicture": {
-      "success": "Profile picture has been changed."
+      "success": "Profile picture has been changed.",
+      "uploadSuccess": "Avatar uploaded successfully.",
+      "smallImage": "Image width or height is less than 96, please reselect",
+      "noImage": "Please select an image to upload",
+      "invalidImage": "Please select a valid image file",
+      "upload": "Upload Avatar",
+      "or": "Or",
+      "useSeed": "Use Profile Picture Seed"
     },
     "changeUserName": {
       "same": "This is already your username.",
       "success": "Username has been changed.",
       "taken": "This username is already taken.",
-      "ascii": "Username can only contain ASCII characters."
+      "ascii": "Username can only contain ASCII characters.",
+      "insufficientPoints": "Insufficient points to change username"
     },
     "createPost": {
       "success": "You earned 20 points for creating a post.",

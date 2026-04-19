@@ -41,6 +41,7 @@ def usersTable():
     """
     Checks if the users' table exists in the database, and create it if it does not.
     Checks if default admin is true create an admin user with custom admin account settings if it is.
+    Also migrates existing tables to add customAvatar column if it doesn't exist.
 
     Returns:
         None
@@ -63,6 +64,15 @@ def usersTable():
         cursor.execute("""select userID from users; """).fetchall()
 
         Log.info(f'Table: "users" found in "{Settings.DB_USERS_ROOT}"')
+        
+        try:
+            cursor.execute("""select customAvatar from users limit 1; """)
+            Log.info(f'Column "customAvatar" already exists in users table')
+        except Exception:
+            Log.info(f'Adding "customAvatar" column to existing users table')
+            cursor.execute("""alter table users add column customAvatar BLOB; """)
+            connection.commit()
+            Log.success(f'Column "customAvatar" added to users table')
 
         connection.close()
     except Exception:
@@ -75,6 +85,7 @@ def usersTable():
             "email" text unique,
             "password"  text,
             "profilePicture" text,
+            "customAvatar" BLOB,
             "role"  text,
             "points"    integer,
             "timeStamp" integer,

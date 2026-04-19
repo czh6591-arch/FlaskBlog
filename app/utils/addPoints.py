@@ -12,9 +12,12 @@ def addPoints(points, user):
     connection = sqlite3.connect(Settings.DB_USERS_ROOT)
     connection.set_trace_callback(Log.database)
     cursor = connection.cursor()
-    cursor.execute(
-        """update users set points = points+? where userName = ? """,
-        [(points), (user)],
-    )
-    connection.commit()
-    Log.info(f'{points} points added to "{user}"')
+    try:
+        cursor.execute(
+            """update users set points = points+? where userName = ? """,
+            [(points), (user)],
+        )
+        connection.commit()
+        Log.info(f'{points} points added to "{user}"')
+    finally:
+        connection.close()

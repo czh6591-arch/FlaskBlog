@@ -16,6 +16,7 @@ from utils.flashMessage import flashMessage
 from utils.forms.CommentForm import CommentForm
 from utils.generateUrlIdFromPost import getSlugFromPostTitle
 from utils.getDataFromUserIP import getDataFromUserIP
+from utils.likeManager import getLikeCount, isUserLikedPost
 from utils.log import Log
 from utils.time import currentTimeStamp
 
@@ -122,6 +123,11 @@ def post(urlID=None, slug=None):
         )
         comments = cursor.fetchall()
 
+        likeCount = getLikeCount(post[0])
+        isLiked = False
+        if "userName" in session:
+            isLiked = isUserLikedPost(session["userName"], post[0])
+
         if Settings.ANALYTICS:
             userIPData = getDataFromUserIP(str(request.headers.get("User-Agent")))
             idForRandomVisitor = None
@@ -173,6 +179,8 @@ def post(urlID=None, slug=None):
             blogPostUrl=request.root_url,
             readingTime=calculateReadTime(post[3]),
             idForRandomVisitor=idForRandomVisitor,
+            likeCount=likeCount,
+            isLiked=isLiked,
         )
 
     else:

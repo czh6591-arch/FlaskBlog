@@ -95,6 +95,7 @@ from routes.user import userBlueprint
 from routes.verifyUser import (
     verifyUserBlueprint,
 )
+from routes.like import likeBlueprint
 from settings import Settings
 from utils.afterRequest import (
     afterRequestLogger,
@@ -111,6 +112,8 @@ from utils.dbChecker import (
     analyticsTable,
     commentsTable,
     dbFolder,
+    likesTable,
+    likePointsHistoryTable,
     postsTable,
     usersTable,
 )
@@ -229,6 +232,8 @@ usersTable()
 postsTable()
 commentsTable()
 analyticsTable()
+likesTable()
+likePointsHistoryTable()
 
 
 @app.errorhandler(404)
@@ -289,6 +294,7 @@ app.register_blueprint(adminPanelCommentsBlueprint)
 app.register_blueprint(changeProfilePictureBlueprint)
 app.register_blueprint(analyticsBlueprint)
 app.register_blueprint(returnPostAnalyticsDataBlueprint)
+app.register_blueprint(likeBlueprint)
 
 
 if __name__ == "__main__":

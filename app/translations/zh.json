@@ -80,7 +80,10 @@
     "default": "默认种子是您的用户名",
     "info": "点击了解更多关于头像种子的信息",
     "set": "设置头像",
-    "placeholder": "输入头像种子"
+    "placeholder": "输入头像种子",
+    "uploadButton": "上传头像",
+    "selectImage": "选择图片",
+    "sizeHint": "推荐图片尺寸：96x96 或更大"
   },
   "changeUserName": {
     "title": "更改用户名",
@@ -226,13 +229,21 @@
       "login": "您需要登录以更改密码。"
     },
     "changeProfilePicture": {
-      "success": "头像已更改。"
+      "success": "头像已更改。",
+      "uploadSuccess": "头像上传成功。",
+      "smallImage": "图片长度或宽度小于96，请重新选择",
+      "noImage": "请选择要上传的图片",
+      "invalidImage": "请选择有效的图片文件",
+      "upload": "上传头像",
+      "or": "或者",
+      "useSeed": "使用头像种子"
     },
     "changeUserName": {
       "same": "这已经是您的用户名。",
       "success": "用户名已更改。",
       "taken": "此用户名已被占用。",
-      "ascii": "用户名只能包含 ASCII 字符。"
+      "ascii": "用户名只能包含 ASCII 字符。",
+      "insufficientPoints": "积分不足，无法修改昵称"
     },
     "createPost": {
       "success": "您因创建帖子获得了 20 点积分。",

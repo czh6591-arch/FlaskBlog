@@ -276,3 +276,104 @@ def analyticsTable():
         Log.success(
             f'Table: "postsAnalytics" created in "{Settings.DB_ANALYTICS_ROOT}"'
         )
+
+
+def likesTable():
+    """
+    Checks if the likes table exists in the database, and creates it if it does not.
+    
+    Returns:
+        None
+    """
+
+    if exists(Settings.DB_LIKES_ROOT):
+        Log.info(f'Likes database: "{Settings.DB_LIKES_ROOT}" found')
+    else:
+        Log.error(f'Likes database: "{Settings.DB_LIKES_ROOT}" not found')
+
+        open(Settings.DB_LIKES_ROOT, "x")
+
+        Log.success(f'Likes database: "{Settings.DB_LIKES_ROOT}" created')
+    Log.database(f"Connecting to '{Settings.DB_LIKES_ROOT}' database")
+
+    connection = sqlite3.connect(Settings.DB_LIKES_ROOT)
+    connection.set_trace_callback(Log.database)
+    cursor = connection.cursor()
+    try:
+        cursor.execute("""select id from likes; """).fetchall()
+
+        Log.info(f'Table: "likes" found in "{Settings.DB_LIKES_ROOT}"')
+
+        connection.close()
+    except Exception:
+        Log.error(f'Table: "likes" not found in "{Settings.DB_LIKES_ROOT}"')
+
+        likesTable = """
+        create table if not exists likes(
+            "id"    integer not null,
+            "postID"  integer,
+            "userName"  text,
+            "isLiked" integer,
+            "timeStamp" integer,
+            primary key("id" autoincrement)
+        );"""
+
+        cursor.execute(likesTable)
+
+        connection.commit()
+
+        connection.close()
+
+        Log.success(f'Table: "likes" created in "{Settings.DB_LIKES_ROOT}"')
+
+
+def likePointsHistoryTable():
+    """
+    Checks if the likePointsHistory table exists in the database, and creates it if it does not.
+    This table is used to track points earned from likes to prevent:
+    1. Earning points multiple times for the same post (like -> unlike -> like)
+    2. Earning more than 5 points per day from likes
+    
+    Returns:
+        None
+    """
+
+    if exists(Settings.DB_LIKES_ROOT):
+        Log.info(f'Likes database: "{Settings.DB_LIKES_ROOT}" found')
+    else:
+        Log.error(f'Likes database: "{Settings.DB_LIKES_ROOT}" not found')
+
+        open(Settings.DB_LIKES_ROOT, "x")
+
+        Log.success(f'Likes database: "{Settings.DB_LIKES_ROOT}" created')
+    Log.database(f"Connecting to '{Settings.DB_LIKES_ROOT}' database")
+
+    connection = sqlite3.connect(Settings.DB_LIKES_ROOT)
+    connection.set_trace_callback(Log.database)
+    cursor = connection.cursor()
+    try:
+        cursor.execute("""select id from likePointsHistory; """).fetchall()
+
+        Log.info(f'Table: "likePointsHistory" found in "{Settings.DB_LIKES_ROOT}"')
+
+        connection.close()
+    except Exception:
+        Log.error(f'Table: "likePointsHistory" not found in "{Settings.DB_LIKES_ROOT}"')
+
+        likePointsHistoryTable = """
+        create table if not exists likePointsHistory(
+            "id"    integer not null,
+            "postID"  integer,
+            "userName"  text,
+            "date" text,
+            "timeStamp" integer,
+            primary key("id" autoincrement)
+        );"""
+
+        cursor.execute(likePointsHistoryTable)
+
+        connection.commit()
+
+        connection.close()
+
+        Log.success(f'Table: "likePointsHistory" created in "{Settings.DB_LIKES_ROOT}"')

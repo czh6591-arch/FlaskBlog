@@ -160,7 +160,11 @@
   "post": {
     "minRead": "分钟阅读",
     "placeholder": "你有什么想法？",
-    "viewPerformance": "查看性能"
+    "viewPerformance": "查看性能",
+    "like": "点赞",
+    "unlike": "取消点赞",
+    "earnedPoint": "+1 积分",
+    "loginRequired": "请先登录"
   },
   "sortMenu": {
     "asc": "升序",

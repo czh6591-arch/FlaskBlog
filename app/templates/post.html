@@ -28,6 +28,13 @@
 <script>
     let visitorID = parseInt("{{ idForRandomVisitor | safe }}");
     const csrfToken = "{{ csrf_token() }}";
+    const postID = {{ id }};
+    let isLiked = {{ 'true' if isLiked else 'false' }};
+    let likeCount = {{ likeCount }};
+    const translations = {
+        earnedPoint: "{{ translations.post.earnedPoint | e }}",
+        loginRequired: "{{ translations.post.loginRequired | e }}"
+    };
 </script>
 <div
     class="w-11/12 md:w-5/6 lg:w-7/12 xl:w-5/12 mx-auto mt-6 md:mt-10 break-words"
@@ -82,13 +89,23 @@
             </a>
         </div>
 
-        <div class="flex w-full justify-between my-1">
-            <h5>
-                <div class="flex items-center">
-                    <i class="ti ti-eye mr-1 text-2xl"></i>
-                    {{ views }}
-                </div>
-            </h5>
+        <div class="flex w-full justify-between my-1 items-center">
+            <div class="flex items-center gap-4">
+                <h5>
+                    <div class="flex items-center">
+                        <i class="ti ti-eye mr-1 text-2xl"></i>
+                        {{ views }}
+                    </div>
+                </h5>
+                <button
+                    id="likeButton"
+                    class="flex items-center gap-1 hover:text-rose-500 duration-150 cursor-pointer {{ 'text-rose-500' if isLiked else '' }}"
+                    {% if not session["userName"] %}disabled{% endif %}
+                >
+                    <i class="ti {% if isLiked %}ti-heart-filled{% else %}ti-heart{% endif %} text-2xl"></i>
+                    <span id="likeCount">{{ likeCount }}</span>
+                </button>
+            </div>
             <h5 class="time">{{ timeStamp }}</h5>
         </div>
 

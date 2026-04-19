@@ -18,42 +18,44 @@ if (visitorID != null) {
   }, 5000);
 }
 
-const likeButton = document.getElementById("likeButton");
-const likeCountElement = document.getElementById("likeCount");
+document.addEventListener("DOMContentLoaded", function () {
+  const likeButton = document.getElementById("likeButton");
+  const likeCountElement = document.getElementById("likeCount");
 
-if (likeButton) {
-  likeButton.addEventListener("click", async function () {
-    try {
-      const response = await fetch("/api/v1/like", {
-        method: "POST",
-        headers: {
-          "X-CSRFToken": csrfToken,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ postID: postID }),
-      });
+  if (likeButton && likeCountElement) {
+    likeButton.addEventListener("click", async function () {
+      try {
+        const response = await fetch("/api/v1/like", {
+          method: "POST",
+          headers: {
+            "X-CSRFToken": csrfToken,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ postID: postID }),
+        });
 
-      const result = await response.json();
+        const result = await response.json();
 
-      if (response.ok) {
-        isLiked = result.isLiked;
-        likeCount = result.likeCount;
+        if (response.ok) {
+          isLiked = result.isLiked;
+          likeCount = result.likeCount;
 
-        updateLikeButtonUI();
+          updateLikeButtonUI(likeButton, likeCountElement);
 
-        if (result.earnedPoint) {
-          showPointNotification();
+          if (result.earnedPoint) {
+            showPointNotification();
+          }
+        } else {
+          console.error("Like toggle failed:", result.message);
         }
-      } else {
-        console.error("Like toggle failed:", result.message);
+      } catch (error) {
+        console.error("Error toggling like:", error);
       }
-    } catch (error) {
-      console.error("Error toggling like:", error);
-    }
-  });
-}
+    });
+  }
+});
 
-function updateLikeButtonUI() {
+function updateLikeButtonUI(likeButton, likeCountElement) {
   const likeIcon = likeButton.querySelector("i");
   likeCountElement.textContent = likeCount;
 
@@ -72,7 +74,9 @@ function showPointNotification() {
   const notification = document.createElement("div");
   notification.className =
     "fixed top-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 animate-pulse";
-  notification.textContent = translations.earnedPoint || "+1 积分";
+  notification.textContent =
+    (typeof translations !== "undefined" && translations.earnedPoint) ||
+    "+1 积分";
   document.body.appendChild(notification);
 
   setTimeout(() => {

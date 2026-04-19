@@ -61,6 +61,82 @@ def isUserLikedPost(userName, postID):
     return result[0] == 1
 
 
+def _canEarnPointFromLikeWithCursor(cursor, userName, postID):
+    """
+    Internal helper function to check if user can earn a point using an existing cursor.
+    
+    Args:
+        cursor: SQLite cursor
+        userName (str): The username of the user
+        postID (int): The ID of the post
+        
+    Returns:
+        bool: True if user can earn a point, False otherwise
+    """
+    cursor.execute(
+        """select id from likePointsHistory where userName = ? and postID = ?""",
+        [(userName), (postID)],
+    )
+    postHistory = cursor.fetchone()
+
+    if postHistory is not None:
+        Log.info(f'User: "{userName}" already earned point from post: "{postID}"')
+        return False
+
+    today = datetime.now().strftime("%Y-%m-%d")
+    cursor.execute(
+        """select count(*) from likePointsHistory where userName = ? and date = ?""",
+        [(userName), (today)],
+    )
+    todaysCount = cursor.fetchone()[0]
+
+    if todaysCount >= 5:
+        Log.info(f'User: "{userName}" already earned 5 points today')
+        return False
+
+    return True
+
+
+def _recordLikePointWithCursor(cursor, userName, postID):
+    """
+    Internal helper function to record point using an existing cursor.
+    
+    Args:
+        cursor: SQLite cursor
+        userName (str): The username of the user
+        postID (int): The ID of the post
+    """
+    today = datetime.now().strftime("%Y-%m-%d")
+    currentTime = currentTimeStamp()
+
+    cursor.execute(
+        """insert into likePointsHistory (postID, userName, date, timeStamp) values (?, ?, ?, ?)""",
+        [(postID), (userName), (today), (currentTime)],
+    )
+
+    Log.success(
+        f'User: "{userName}" earned 1 point from liking post: "{postID}"'
+    )
+
+
+def _getLikeCountWithCursor(cursor, postID):
+    """
+    Internal helper function to get like count using an existing cursor.
+    
+    Args:
+        cursor: SQLite cursor
+        postID (int): The ID of the post
+        
+    Returns:
+        int: The number of likes
+    """
+    cursor.execute(
+        """select count(*) from likes where postID = ? and isLiked = 1""",
+        [(postID)],
+    )
+    return cursor.fetchone()[0]
+
+
 def toggleLike(userName, postID):
     """
     Toggle the like status for a user on a post.
@@ -81,45 +157,51 @@ def toggleLike(userName, postID):
     connection.set_trace_callback(Log.database)
     cursor = connection.cursor()
 
-    cursor.execute(
-        """select isLiked from likes where userName = ? and postID = ?""",
-        [(userName), (postID)],
-    )
-    result = cursor.fetchone()
-
-    earnedPoint = False
-    currentTime = currentTimeStamp()
-
-    if result is None:
-        newIsLiked = True
+    try:
         cursor.execute(
-            """insert into likes (postID, userName, isLiked, timeStamp) values (?, ?, ?, ?)""",
-            [(postID), (userName), (1), (currentTime)],
+            """select isLiked from likes where userName = ? and postID = ?""",
+            [(userName), (postID)],
         )
-        if canEarnPointFromLike(userName, postID):
-            recordLikePoint(userName, postID)
-            earnedPoint = True
-    else:
-        currentIsLiked = result[0] == 1
-        newIsLiked = not currentIsLiked
-        cursor.execute(
-            """update likes set isLiked = ?, timeStamp = ? where userName = ? and postID = ?""",
-            [(1 if newIsLiked else 0), (currentTime), (userName), (postID)],
+        result = cursor.fetchone()
+
+        earnedPoint = False
+        currentTime = currentTimeStamp()
+
+        if result is None:
+            newIsLiked = True
+            cursor.execute(
+                """insert into likes (postID, userName, isLiked, timeStamp) values (?, ?, ?, ?)""",
+                [(postID), (userName), (1), (currentTime)],
+            )
+            if _canEarnPointFromLikeWithCursor(cursor, userName, postID):
+                _recordLikePointWithCursor(cursor, userName, postID)
+                earnedPoint = True
+        else:
+            currentIsLiked = result[0] == 1
+            newIsLiked = not currentIsLiked
+            cursor.execute(
+                """update likes set isLiked = ?, timeStamp = ? where userName = ? and postID = ?""",
+                [(1 if newIsLiked else 0), (currentTime), (userName), (postID)],
+            )
+            if newIsLiked and _canEarnPointFromLikeWithCursor(cursor, userName, postID):
+                _recordLikePointWithCursor(cursor, userName, postID)
+                earnedPoint = True
+
+        likeCount = _getLikeCountWithCursor(cursor, postID)
+
+        connection.commit()
+
+        Log.success(
+            f'User: "{userName}" {"liked" if newIsLiked else "unliked"} post: "{postID}"'
         )
-        if newIsLiked and canEarnPointFromLike(userName, postID):
-            recordLikePoint(userName, postID)
-            earnedPoint = True
 
-    connection.commit()
-    connection.close()
-
-    likeCount = getLikeCount(postID)
-
-    Log.success(
-        f'User: "{userName}" {"liked" if newIsLiked else "unliked"} post: "{postID}"'
-    )
-
-    return newIsLiked, likeCount, earnedPoint
+        return newIsLiked, likeCount, earnedPoint
+    except Exception as e:
+        connection.rollback()
+        Log.error(f"Error in toggleLike: {str(e)}")
+        raise
+    finally:
+        connection.close()
 
 
 def canEarnPointFromLike(userName, postID):
@@ -142,30 +224,9 @@ def canEarnPointFromLike(userName, postID):
     connection.set_trace_callback(Log.database)
     cursor = connection.cursor()
 
-    cursor.execute(
-        """select id from likePointsHistory where userName = ? and postID = ?""",
-        [(userName), (postID)],
-    )
-    postHistory = cursor.fetchone()
-
-    if postHistory is not None:
-        connection.close()
-        Log.info(f'User: "{userName}" already earned point from post: "{postID}"')
-        return False
-
-    today = datetime.now().strftime("%Y-%m-%d")
-    cursor.execute(
-        """select count(*) from likePointsHistory where userName = ? and date = ?""",
-        [(userName), (today)],
-    )
-    todaysCount = cursor.fetchone()[0]
+    result = _canEarnPointFromLikeWithCursor(cursor, userName, postID)
     connection.close()
-
-    if todaysCount >= 5:
-        Log.info(f'User: "{userName}" already earned 5 points today')
-        return False
-
-    return True
+    return result
 
 
 def recordLikePoint(userName, postID):
@@ -182,16 +243,6 @@ def recordLikePoint(userName, postID):
     connection.set_trace_callback(Log.database)
     cursor = connection.cursor()
 
-    today = datetime.now().strftime("%Y-%m-%d")
-    currentTime = currentTimeStamp()
-
-    cursor.execute(
-        """insert into likePointsHistory (postID, userName, date, timeStamp) values (?, ?, ?, ?)""",
-        [(postID), (userName), (today), (currentTime)],
-    )
+    _recordLikePointWithCursor(cursor, userName, postID)
     connection.commit()
     connection.close()
-
-    Log.success(
-        f'User: "{userName}" earned 1 point from liking post: "{postID}"'
-    )

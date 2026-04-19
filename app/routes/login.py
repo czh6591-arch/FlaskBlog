@@ -84,7 +84,7 @@ def login(direct):
                             )
 
                         session["userName"] = user[1]
-                        session["userRole"] = user[6]
+                        session["userRole"] = user[5]
                         addPoints(1, session["userName"])
                         Log.success(f'User: "{user[1]}" logged in')
                         flashMessage(

@@ -1,7 +1,4 @@
-import smtplib
 import sqlite3
-import ssl
-from email.message import EmailMessage
 from random import randint
 
 from flask import (
@@ -15,6 +12,7 @@ from settings import Settings
 from utils.flashMessage import flashMessage
 from utils.forms.VerifyUserForm import VerifyUserForm
 from utils.log import Log
+from utils.sendMail import sendMail
 
 verifyUserBlueprint = Blueprint("verifyUser", __name__)
 
@@ -100,21 +98,10 @@ def verifyUser(codeSent):
                     email = cursor.fetchone()
 
                     if userNameDB:
-                        context = ssl.create_default_context()
-                        server = smtplib.SMTP(Settings.SMTP_SERVER, Settings.SMTP_PORT)
-                        server.ehlo()
-                        server.starttls(context=context)
-                        server.ehlo()
-                        server.login(Settings.SMTP_MAIL, Settings.SMTP_PASSWORD)
-
                         verificationCode = str(randint(1000, 9999))
 
-                        message = EmailMessage()
-                        message.set_content(
-                            f"Hi {userName}👋,\nHere is your account verification code🔢:\n{verificationCode}"
-                        )
-                        message.add_alternative(
-                            f"""\
+                        text_content = f"Hi {userName}👋,\nHere is your account verification code🔢:\n{verificationCode}"
+                        html_content = f"""\
                                 <html>
                                 <body>
                                     <div
@@ -142,20 +129,33 @@ def verifyUser(codeSent):
                                     </div>
                                 </body>
                                 </html>
-                            """,
-                            subtype="html",
-                        )
-                        message["Subject"] = f"Verify your {Settings.APP_NAME} account!"
-                        message["From"] = Settings.SMTP_MAIL
-                        message["To"] = email[0]
+                            """
 
-                        server.send_message(message)
-                        server.quit()
-                        Log.success(
-                            f'Verification code sent to "{email[0]}" for user: "{userName}"'
+                        mail_sent = sendMail(
+                            to=email[0],
+                            subject=f"Verify your {Settings.APP_NAME} account!",
+                            text_content=text_content,
+                            html_content=html_content,
                         )
 
-                        return redirect("/verifyUser/codesent=true")
+                        if mail_sent:
+                            Log.success(
+                                f'Verification code sent to "{email[0]}" for user: "{userName}"'
+                            )
+                            flashMessage(
+                                page="verifyUser",
+                                message="code",
+                                category="success",
+                                language=session["language"],
+                            )
+                            return redirect("/verifyUser/codesent=true")
+                        else:
+                            flashMessage(
+                                page="verifyUser",
+                                message="mailError",
+                                category="error",
+                                language=session["language"],
+                            )
 
                 return render_template(
                     "verifyUser.html",

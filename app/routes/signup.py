@@ -1,7 +1,4 @@
-import smtplib
 import sqlite3
-import ssl
-from email.message import EmailMessage
 
 from flask import (
     Blueprint,
@@ -18,6 +15,7 @@ from utils.addPoints import addPoints
 from utils.flashMessage import flashMessage
 from utils.forms.SignUpForm import SignUpForm
 from utils.log import Log
+from utils.sendMail import sendMail
 from utils.time import currentTimeStamp
 
 signUpBlueprint = Blueprint("signup", __name__)
@@ -112,29 +110,8 @@ def signup():
                             addPoints(1, session["userName"])
                             Log.success(f'User: "{userName}" logged in')
 
-                            flashMessage(
-                                page="signup",
-                                message="success",
-                                category="success",
-                                language=session["language"],
-                            )
-
-                            # Send welcome email
-                            context = ssl.create_default_context()
-                            server = smtplib.SMTP(
-                                Settings.SMTP_SERVER, Settings.SMTP_PORT
-                            )
-                            server.ehlo()
-                            server.starttls(context=context)
-                            server.ehlo()
-                            server.login(Settings.SMTP_MAIL, Settings.SMTP_PASSWORD)
-
-                            mail = EmailMessage()
-                            mail.set_content(
-                                f"Hi {userName}👋,\n Welcome to {Settings.APP_NAME}"
-                            )
-                            mail.add_alternative(
-                                f"""\
+                            text_content = f"Hi {userName}👋,\n Welcome to {Settings.APP_NAME}"
+                            html_content = f"""\
                             <html>
                             <body>
                                 <div
@@ -152,15 +129,29 @@ def signup():
                                 </div>
                             </body>
                             </html>
-                            """,
-                                subtype="html",
-                            )
-                            mail["Subject"] = f"Welcome to {Settings.APP_NAME}"
-                            mail["From"] = Settings.SMTP_MAIL
-                            mail["To"] = email
+                            """
 
-                            server.send_message(mail)
-                            server.quit()
+                            mail_sent = sendMail(
+                                to=email,
+                                subject=f"Welcome to {Settings.APP_NAME}",
+                                text_content=text_content,
+                                html_content=html_content,
+                            )
+
+                            if mail_sent:
+                                flashMessage(
+                                    page="signup",
+                                    message="success",
+                                    category="success",
+                                    language=session["language"],
+                                )
+                            else:
+                                flashMessage(
+                                    page="signup",
+                                    message="mailError",
+                                    category="warning",
+                                    language=session["language"],
+                                )
 
                             return redirect("/verifyUser/codesent=false")
                         else:

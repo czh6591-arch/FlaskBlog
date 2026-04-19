@@ -16,4 +16,5 @@ dependencies = [
     "markdown2",
     "bleach",
     "html2text",
+    "pillow>=10.0.0",
 ]

@@ -44,20 +44,19 @@ def login(direct):
         else:
             form = LoginForm(request.form)
             if request.method == "POST":
-                userName = request.form["userName"]
+                email = request.form["email"]
                 password = request.form["password"]
-                userName = userName.replace(" ", "")
                 Log.database(f"Connecting to '{Settings.DB_USERS_ROOT}' database")
                 connection = sqlite3.connect(Settings.DB_USERS_ROOT)
                 connection.set_trace_callback(Log.database)
                 cursor = connection.cursor()
                 cursor.execute(
-                    """select * from users where lower(userName) = ? """,
-                    [(userName.lower())],
+                    """select * from users where lower(email) = ? """,
+                    [(email.lower())],
                 )
                 user = cursor.fetchone()
                 if not user:
-                    Log.error(f'User: "{userName}" not found')
+                    Log.error(f'User with email: "{email}" not found')
                     flashMessage(
                         page="login",
                         message="notFound",

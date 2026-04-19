@@ -39,6 +39,12 @@ from routes.changePassword import (
 from routes.changeProfilePicture import (
     changeProfilePictureBlueprint,
 )
+from routes.uploadAvatar import (
+    uploadAvatarBlueprint,
+)
+from routes.returnUserAvatar import (
+    returnUserAvatarBlueprint,
+)
 from routes.changeUserName import (
     changeUserNameBlueprint,
 )
@@ -287,6 +293,8 @@ app.register_blueprint(accountSettingsBlueprint)
 app.register_blueprint(returnPostBannerBlueprint)
 app.register_blueprint(adminPanelCommentsBlueprint)
 app.register_blueprint(changeProfilePictureBlueprint)
+app.register_blueprint(uploadAvatarBlueprint)
+app.register_blueprint(returnUserAvatarBlueprint)
 app.register_blueprint(analyticsBlueprint)
 app.register_blueprint(returnPostAnalyticsDataBlueprint)
 

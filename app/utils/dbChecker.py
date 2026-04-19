@@ -41,7 +41,14 @@ def usersTable():
     """
     Checks if the users' table exists in the database, and create it if it does not.
     Checks if default admin is true create an admin user with custom admin account settings if it is.
-
+    Also migrates existing tables:
+    - Adds customAvatar column at the end if it doesn't exist
+    - Removes UNIQUE constraint from userName (allows duplicate usernames)
+    - Ensures column order is correct for compatibility
+    
+    Correct column order (matches original for compatibility):
+    userID, userName, email, password, profilePicture, role, points, timeStamp, isVerified, customAvatar
+    
     Returns:
         None
     """
@@ -63,6 +70,100 @@ def usersTable():
         cursor.execute("""select userID from users; """).fetchall()
 
         Log.info(f'Table: "users" found in "{Settings.DB_USERS_ROOT}"')
+        
+        cursor.execute("PRAGMA table_info(users)")
+        columns = cursor.fetchall()
+        column_names = [col[1] for col in columns]
+        Log.info(f"Current columns: {column_names}")
+        
+        has_custom_avatar = "customAvatar" in column_names
+        
+        if not has_custom_avatar:
+            Log.info(f'Adding "customAvatar" column to existing users table')
+            cursor.execute("""alter table users add column customAvatar BLOB; """)
+            connection.commit()
+            Log.success(f'Column "customAvatar" added to users table')
+            cursor.execute("PRAGMA table_info(users)")
+            columns = cursor.fetchall()
+            column_names = [col[1] for col in columns]
+        
+        expected_order = [
+            "userID", "userName", "email", "password", "profilePicture",
+            "role", "points", "timeStamp", "isVerified", "customAvatar"
+        ]
+        
+        column_order_correct = column_names == expected_order[:len(column_names)]
+        
+        has_unique_username = True
+        try:
+            cursor.execute("""
+                insert into users(userName, email, password, profilePicture, role, points, timeStamp, isVerified)
+                values ('test_dup_check', 'test_dup_check@test.com', 'test', 'test', 'user', 0, 0, 'True')
+            """)
+            cursor.execute("""
+                insert into users(userName, email, password, profilePicture, role, points, timeStamp, isVerified)
+                values ('test_dup_check', 'test_dup_check2@test.com', 'test', 'test', 'user', 0, 0, 'True')
+            """)
+            connection.commit()
+            cursor.execute("""delete from users where userName = 'test_dup_check'""")
+            connection.commit()
+            has_unique_username = False
+            Log.info(f'UNIQUE constraint on userName already removed')
+        except sqlite3.IntegrityError:
+            cursor.execute("""delete from users where userName = 'test_dup_check'""")
+            connection.commit()
+            has_unique_username = True
+            Log.info(f'UNIQUE constraint on userName detected')
+        
+        needs_migration = has_unique_username or not column_order_correct
+        
+        if needs_migration:
+            Log.info(f'Migrating table (has_unique: {has_unique_username}, order_correct: {column_order_correct})')
+            
+            cursor.execute("""
+                create table if not exists Users_new(
+                    "userID"    integer not null unique,
+                    "userName"  text,
+                    "email" text unique,
+                    "password"  text,
+                    "profilePicture" text,
+                    "role"  text,
+                    "points"    integer,
+                    "timeStamp" integer,
+                    "isVerified"    text,
+                    "customAvatar" BLOB,
+                    primary key("userID" autoincrement)
+                );
+            """)
+            
+            cursor.execute("PRAGMA table_info(users)")
+            old_columns = [col[1] for col in cursor.fetchall()]
+            
+            new_columns = [
+                "userID", "userName", "email", "password", "profilePicture",
+                "role", "points", "timeStamp", "isVerified", "customAvatar"
+            ]
+            
+            select_columns = []
+            for col in new_columns:
+                if col in old_columns:
+                    select_columns.append(col)
+                else:
+                    select_columns.append("NULL")
+            
+            select_str = ", ".join(select_columns)
+            
+            Log.info(f"Migrating data, selecting columns: {select_str}")
+            
+            cursor.execute(f"""
+                insert into Users_new({', '.join(new_columns)})
+                select {select_str} from users
+            """)
+            
+            cursor.execute("""drop table users""")
+            cursor.execute("""alter table Users_new rename to users""")
+            connection.commit()
+            Log.success(f'Table migrated successfully')
 
         connection.close()
     except Exception:
@@ -71,7 +172,7 @@ def usersTable():
         usersTable = """
         create table if not exists Users(
             "userID"    integer not null unique,
-            "userName"  text unique,
+            "userName"  text,
             "email" text unique,
             "password"  text,
             "profilePicture" text,
@@ -79,6 +180,7 @@ def usersTable():
             "points"    integer,
             "timeStamp" integer,
             "isVerified"    text,
+            "customAvatar" BLOB,
             primary key("userID" autoincrement)
         );"""
 

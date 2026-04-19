@@ -2,11 +2,11 @@
 <title>{{user[1]}}</title>
 <meta property="og:type" content="profile" />
 <meta property="og:title" content="{{user[1]}}" />
-<meta property="og:image" content="{{user[4]}}" />
+<meta property="og:image" content="{{ getProfilePicture(user[1]) }}" />
 <meta property="og:url" content="{{request.base_url}}" />
 <meta property="og:site_name" content="{{appName}}" />
 <meta property="og:description" content="{{ user[1] }}'s Profile" />
-<meta name="twitter:image" content="{{user[4]}}" />
+<meta name="twitter:image" content="{{ getProfilePicture(user[1]) }}" />
 <meta name="twitter:description" content="{{ user[1] }}'s Profile" />
 <meta name="twitter:title" content="{{user[1]}}" />
 {% endblock head %} {%block body%}
@@ -15,7 +15,7 @@
         class="w-11/12 md:w-10/12 lg:w-6/12 xl:w-5/12 mx-auto text-center mt-8 select-none border border-gray-500/25 p-2 rounded shadow"
     >
         <section class="mb-4">
-            <img class="w-16 mx-auto" src="{{user[4]}}" alt="{{user[1]}}" />
+            <img class="w-16 mx-auto" src="{{ getProfilePicture(user[1]) }}" alt="{{user[1]}}" />
             <h2 class="mx-2 font-medium">{{user[1]}}</h2>
         </section>
         <section class="flex w-full justify-between my-4">

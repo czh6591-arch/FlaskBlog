@@ -142,6 +142,7 @@
   "login": {
     "title": "Login",
     "username": "username",
+    "email": "Email",
     "password": "password",
     "forgot": "Forgot Password?"
   },

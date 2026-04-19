@@ -141,6 +141,7 @@
   "login": {
     "title": "登录",
     "username": "用户名",
+    "email": "电子邮件",
     "password": "密码",
     "forgot": "忘记密码？"
   },
